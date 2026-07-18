@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>GzipSeekable</PackageId>
+    <Version>0.1.0</Version>
+    <PackageReleaseNotes>Initial release: random access into gzip (DEFLATE) streams via a verified zran-style checkpoint index - build once (streaming, resumable), then seek freely. Multi-member gzip supported natively. Self-contained managed code; no native binaries.</PackageReleaseNotes>
+    <Authors>fiddyschmitt</Authors>
+    <Description>Random-access (seekable) reading of gzip (DEFLATE) streams: builds a verified zran-style checkpoint index (32 KiB window + bit offset per point) and serves a standard seekable Stream over the data. Handles multi-member gzip. Self-contained managed code; no native binaries.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/fiddyschmitt/GzipSeekable</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/fiddyschmitt/GzipSeekable</PackageProjectUrl>
+    <PackageTags>gzip;deflate;zlib;zran;seekable;random-access;compression;decompression;index</PackageTags>
+
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="Vendored\SharpZipLib\LICENSE" Pack="true" PackagePath="Vendored\SharpZipLib\" Visible="false" />
+    <InternalsVisibleTo Include="GzipSeekable.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Memory" Version="4.6.0" />
+  </ItemGroup>
+
+</Project>
