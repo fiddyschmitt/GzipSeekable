@@ -27,6 +27,10 @@ values 0-7):
 7. `Inflater.CopyWindow(buffer)` / `OutputWindow.CopyWindow(output, totalBytesWritten)` — read-only
    snapshot of the last ≤32 KiB of decompressed history (the zran checkpoint window); consumes
    nothing.
+8. `OutputWindow.Repeat` overlapping-copy batching — upstream copied overlapping (length >
+   distance) matches byte-at-a-time, which dominated sparse-image decode (a zero run is a
+   distance-1 match). Distance 1 is now a vector fill and longer periods a doubling copy;
+   decode output is identical.
 
 Why vendored at all: building and serving zran access points requires priming the bit buffer,
 preloading the 32 KB window, and observing deflate block boundaries. No BCL or maintained NuGet

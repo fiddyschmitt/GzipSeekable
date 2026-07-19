@@ -76,13 +76,30 @@ namespace GzipSeekable.Vendored.SharpZipLib.Zip.Compression.Streams
 					System.Array.Copy(window, repStart, window, windowEnd, length);
 					windowEnd += length;
 				}
+				else if (distance == 1)
+				{
+					// [GzipSeekable addition, not in upstream SharpZipLib]
+					// Single-byte period = an RLE run (zeros/0xFF in disk images). The upstream
+					// byte-at-a-time loop made these the dominant cost of decoding sparse data;
+					// a vector fill is decode-identical.
+					new Span<byte>(window, windowEnd, length).Fill(window[repStart]);
+					windowEnd += length;
+				}
 				else
 				{
-					// We have to copy manually, since the repeat pattern overlaps.
-					while (length-- > 0)
+					// [GzipSeekable addition, not in upstream SharpZipLib]
+					// Overlapping repeat (length > distance): upstream copied byte-at-a-time.
+					// Copy one period, then double: every already-copied prefix starts at pattern
+					// phase 0, so it is a valid (non-overlapping) source for the next chunk.
+					System.Array.Copy(window, repStart, window, windowEnd, distance);
+					int copied = distance;
+					while (copied < length)
 					{
-						window[windowEnd++] = window[repStart++];
+						int chunk = Math.Min(copied, length - copied);
+						System.Array.Copy(window, windowEnd, window, windowEnd + copied, chunk);
+						copied += chunk;
 					}
+					windowEnd += length;
 				}
 			}
 			else
